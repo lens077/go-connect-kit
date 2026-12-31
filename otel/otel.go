@@ -26,7 +26,7 @@ import (
 	"go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/resource"
 	"go.opentelemetry.io/otel/sdk/trace"
-	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
+	semconv "go.opentelemetry.io/otel/semconv/v1.45.0"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 )
@@ -240,6 +240,9 @@ func tlsClientConfig(options TLSOptions, logger *zap.Logger) *tls.Config {
 	return config
 }
 
+// The schema here must match resource.Default() in the selected OTel SDK.
+// Keep the semantic-convention import aligned when upgrading the SDK;
+// resource.Merge deliberately returns an error for genuinely mixed schemas.
 func newResource(info meta.AppInfo, namespace string) (*resource.Resource, error) {
 	otelAttributes := []attribute.KeyValue{
 		semconv.ServiceName(info.Name),
