@@ -15,7 +15,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	apiotel "go.opentelemetry.io/otel"
+	sdkresource "go.opentelemetry.io/otel/sdk/resource"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	semconv "go.opentelemetry.io/otel/semconv/v1.45.0"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
@@ -148,7 +150,8 @@ func TestModuleFlushesEnabledTracePipelineOnStop(t *testing.T) {
 func TestNewResource(t *testing.T) {
 	resource, err := newResource(testAppInfo, "config-center")
 	require.NoError(t, err)
-	assert.NotEmpty(t, resource.SchemaURL(), "empty schema URL indicates a semconv version mismatch")
+	require.Equal(t, semconv.SchemaURL, sdkresource.Default().SchemaURL(), "upgrading the SDK requires matching the resource schema import")
+	assert.Equal(t, sdkresource.Default().SchemaURL(), resource.SchemaURL(), "merged resource must preserve the actual SDK schema URL")
 
 	attributes := map[string]string{}
 	for _, attribute := range resource.Attributes() {
@@ -163,6 +166,7 @@ func TestNewResource(t *testing.T) {
 	assert.Equal(t, "go", attributes["process.runtime.name"])
 	assert.NotEmpty(t, attributes["process.runtime.version"])
 	assert.NotEmpty(t, attributes["telemetry.sdk.version"])
+	assert.Contains(t, attributes["host.ip"], "127.0.0.1")
 }
 
 func TestNewPropagator(t *testing.T) {
