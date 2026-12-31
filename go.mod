@@ -7,7 +7,7 @@ module github.com/lens077/go-connect-kit
 // 那一侧直接编译不过，而且报错发生在**别人的仓库里**，很难定位。
 //
 // 想抬高它之前，先确认所有消费方都已经升上去。
-go 1.26.0
+go 1.27.5
 
 require (
 	buf.build/go/protovalidate v1.3.0
